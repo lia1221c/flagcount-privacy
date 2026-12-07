@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlagCount — Country Day Count &amp; Flag Widgets</title>
+  <meta name="description" content="Track your annual days in every country 100% on-device. Automatic offline country detection, iOS 26 Liquid Glass Flag Widgets, zero accounts, zero servers, 100% free." />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: rgba(255, 255, 255, 0.85);
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #0a58ca;
+      --accent-soft: #e8f0fe;
+      --pill-bg: #eef4ff;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #070b14;
+        --surface: rgba(19, 28, 46, 0.82);
+        --border: rgba(148, 184, 255, 0.16);
+        --text: #f3f6fc;
+        --muted: #9fb0cb;
+        --accent: #68adff;
+        --accent-soft: rgba(104, 173, 255, 0.14);
+        --pill-bg: rgba(104, 173, 255, 0.16);
+        --shadow: 0 24px 54px rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(10, 88, 202, 0.14), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(34, 197, 94, 0.09), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 2.25rem 1.25rem 3.5rem; }
+    nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+    .nav-brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; color: inherit; }
+    .nav-brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .nav-links { display: flex; gap: 1.25rem; font-size: 0.95rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.5rem;
+      align-items: center;
+      margin-bottom: 3rem;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; text-align: center; }
+      .cta-row, .badges { justify-content: center; }
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.9rem;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.15rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .lead { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.5rem; }
+    .cta-row { display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem 1.35rem;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: #0a58ca; color: #fff; box-shadow: 0 10px 24px rgba(10, 88, 202, 0.28); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .badges { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.25rem; }
+    .badge-chip {
+      font-size: 0.82rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .hero-device { display: flex; justify-content: center; }
+    .phone-frame {
+      width: 280px;
+      border-radius: 38px;
+      padding: 10px;
+      background: #141925;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: var(--shadow);
+    }
+    .phone-frame img { display: block; width: 100%; height: auto; border-radius: 30px; }
+    .section-title { font-size: 1.55rem; letter-spacing: -0.02em; margin: 2.75rem 0 1.15rem; }
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.15rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .shot-card img { width: 100%; max-width: 240px; border-radius: 22px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22); }
+    .shot-card p { margin: 0.85rem 0 0; font-size: 0.92rem; color: var(--muted); }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.15rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem;
+    }
+    .card h3 { margin: 0 0 0.45rem; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .card p { margin: 0; font-size: 0.94rem; color: var(--muted); }
+    .privacy-box {
+      margin-top: 2.5rem;
+      padding: 1.4rem 1.5rem;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+    .privacy-box h2 { margin: 0 0 0.4rem; font-size: 1.2rem; }
+    .privacy-box p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="nav-brand" href="./app.html">
+        <img src="./assets/app-icon.png" alt="FlagCount App Icon" />
+        <span>FlagCount: Country Day Count</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="./">Privacy Policy &amp; Support</a>
+        <a href="mailto:flagcountapp@gmail.com?subject=FlagCount%20Support">Contact</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <span class="pill">Travel Tracker &amp; Flag Widgets · iOS 26</span>
+        <h1>Every country day.<br />Always on-device.</h1>
+        <p class="lead">Count your annual days across 250 countries and territories with automatic offline detection, Liquid Glass Home Screen Flag Widgets, and zero servers or accounts.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://apps.apple.com/app/id6843749943">Download on the App Store</a>
+          <a class="btn btn-secondary" href="./">Privacy Policy</a>
+        </div>
+        <div class="badges">
+          <span class="badge-chip">100% Free · No Subscriptions</span>
+          <span class="badge-chip">Data Not Collected</span>
+          <span class="badge-chip">iPhone &amp; iPhone Duo</span>
+        </div>
+      </div>
+      <div class="hero-device">
+        <div class="phone-frame">
+          <img src="./assets/summary-dark.png" alt="FlagCount Executive Summary screen in Dark Mode" />
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Designed for Quick Glances &amp; Clean Logs</h2>
+    <div class="shots">
+      <div class="shot-card">
+        <img src="./assets/summary-dark.png" alt="FlagCount Dark Summary" />
+        <p><strong>Full-Bleed Flag Cards:</strong> Watch your country totals, current confirmed stay, and active travel window.</p>
+      </div>
+      <div class="shot-card">
+        <img src="./assets/summary-light.png" alt="FlagCount Light Summary" />
+        <p><strong>iOS 26 Liquid Glass:</strong> Adaptive Light &amp; Dark presentation tuned for legibility and zero clutter.</p>
+      </div>
+      <div class="shot-card">
+        <img src="./assets/breakdown.png" alt="Country Stay Breakdown" />
+        <p><strong>Per-Country Stay Log:</strong> Inspect chronological date ranges, confirmed vs. inferred days, and manual edits.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" id="features">Built for Privacy-First Travelers</h2>
+    <div class="features">
+      <div class="card">
+        <h3>Automatic Offline Country Detection</h3>
+        <p>Uses low-power CoreLocation Visits and Significant Location Changes verified locally against a bundled Natural Earth 10m map. GPS coordinates never leave your iPhone.</p>
+      </div>
+      <div class="card">
+        <h3>Home Screen Flag Widgets</h3>
+        <p>Glanceable Small, Medium, and Large Home Screen widgets display live country day totals and flag status directly from your private App Group snapshot.</p>
+      </div>
+      <div class="card">
+        <h3>Flexible Annual Windows &amp; Rules</h3>
+        <p>Pick your own annual reset date (January 1, tax year, or any custom day) and toggle between Any-Presence and Midnight-Only counting rules.</p>
+      </div>
+      <div class="card">
+        <h3>Full Manual Control</h3>
+        <p>Decline Location Services entirely if you prefer manual tracking, add or adjust stays across dates, pause detection anytime, or permanently delete all history in one tap.</p>
+      </div>
+      <div class="card">
+        <h3>Native iPhone &amp; iPhone Duo Support</h3>
+        <p>Supports Portrait and Landscape plus adaptive unfolded layouts built cleanly for both standard iPhones and iPhone Duo dual-display devices.</p>
+      </div>
+      <div class="card">
+        <h3>100% Free — Optional Tip Jar</h3>
+        <p>Every country, feature, and widget is completely free with no subscriptions, no ads, and no feature paywalls — supported optionally by a coffee Tip Jar.</p>
+      </div>
+    </div>
+
+    <div class="privacy-box">
+      <h2>Apple App Privacy: Data Not Collected</h2>
+      <p>FlagCount has no developer servers, no user accounts, no analytics SDKs, and no tracking identifiers. Your travel history stays strictly on-device. Note: FlagCount is a personal travel-day log for informational purposes only and does not provide tax, immigration, or legal advice.</p>
+    </div>
+
+    <footer>
+      <span>FlagCount: Country Day Count · Support: <a href="mailto:flagcountapp@gmail.com?subject=FlagCount%20Support">flagcountapp@gmail.com</a></span>
+      <span><a href="./">Privacy Policy</a> · <a href="https://apps.apple.com/app/id6843749943">App Store</a></span>
+    </footer>
+  </div>
+</body>
+</html>
